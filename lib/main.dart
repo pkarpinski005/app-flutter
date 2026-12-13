@@ -2,13 +2,18 @@ import 'package:dsw61956/views/login/login_view.dart';
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(
-    const MaterialApp(
-      title: 'Navigation Basics',
-      home: LoginView(),
-      debugShowCheckedModeBanner: false,
-    ),
-  );
+  runApp(const MyApp());
 }
 
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      title: 'Mobile Login System',
+      home: LoginView(),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
