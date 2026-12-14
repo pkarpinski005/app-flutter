@@ -6,9 +6,19 @@ import 'package:dsw61956/views/widgets/custom_text_field.dart';
 import 'package:dsw61956/views/widgets/primary_button.dart';
 import 'package:dsw61956/views/widgets/social_login_button.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dsw61956/views/home/home_view.dart';
 
-class LoginView extends StatelessWidget {
+class LoginView extends StatefulWidget {
   const LoginView({super.key});
+
+  @override
+  State<LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<LoginView> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -68,14 +78,16 @@ class LoginView extends StatelessWidget {
   }
 
   Widget get _emailInput {
-    return const CustomTextField(
+    return CustomTextField(
+      controller: _emailController,
       hintText: AppTexts.emailOrUserName,
       prefixIcon: Icons.person_outline,
     );
   }
 
   Widget get _passwordInput {
-    return const CustomTextField(
+    return CustomTextField(
+      controller: _passwordController,
       hintText: AppTexts.password,
       prefixIcon: Icons.lock_outline,
       isPassword: true,
@@ -102,7 +114,29 @@ class LoginView extends StatelessWidget {
   Widget get _signInButton {
     return PrimaryButton(
       text: AppTexts.signIn,
-      onPressed: () {},
+      onPressed: () async{
+        final prefs = await SharedPreferences.getInstance();
+        final enteredEmail = _emailController.text;
+        final enteredPassword = _passwordController.text;
+        final savedEmail = await prefs.getString('email');
+        final savedPassword = await prefs.getString('password');
+
+        if(enteredEmail == savedEmail && enteredPassword == savedPassword){
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute<void>(
+              builder: (context) => const HomeView(),
+            ),
+          );
+        }else{
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Nieprawidłowy e-mail lub hasło'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      },
     );
   }
 
