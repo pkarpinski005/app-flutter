@@ -1,11 +1,23 @@
 import 'package:dsw61956/utils/app_colors.dart';
 import 'package:dsw61956/utils/app_texts.dart';
+import 'package:dsw61956/views/login/login_view.dart';
 import 'package:dsw61956/views/widgets/custom_text_field.dart';
 import 'package:dsw61956/views/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class RegisterView extends StatelessWidget {
+class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
+
+  @override
+  State<RegisterView> createState() => _RegisterViewState();
+}
+
+class _RegisterViewState extends State<RegisterView> {
+ final TextEditingController _fullNameController = TextEditingController();
+ final TextEditingController _emailController = TextEditingController();
+ final TextEditingController _passwordController = TextEditingController();
+ final TextEditingController _confirmPasswordController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -77,21 +89,24 @@ class RegisterView extends StatelessWidget {
   }
 
   Widget get _fullNameInput {
-    return const CustomTextField(
+    return CustomTextField(
+      controller: _fullNameController,
       hintText: AppTexts.fullName,
       prefixIcon: Icons.person_outline,
     );
   }
 
   Widget get _emailInput {
-    return const CustomTextField(
+    return CustomTextField(
+      controller: _emailController,
       hintText: AppTexts.email,
       prefixIcon: Icons.email_outlined,
     );
   }
 
   Widget get _passwordInput {
-    return const CustomTextField(
+    return CustomTextField(
+      controller: _passwordController,
       hintText: AppTexts.password,
       prefixIcon: Icons.lock_outline,
       isPassword: true,
@@ -99,7 +114,8 @@ class RegisterView extends StatelessWidget {
   }
 
   Widget get _confirmPasswordInput {
-    return const CustomTextField(
+    return CustomTextField(
+      controller: _confirmPasswordController,
       hintText: AppTexts.confirmPassword,
       prefixIcon: Icons.lock_outline,
       isPassword: true,
@@ -109,7 +125,27 @@ class RegisterView extends StatelessWidget {
   Widget get _signUpButton {
     return PrimaryButton(
       text: AppTexts.signUpTitle,
-      onPressed: () {},
+      onPressed: () async {
+        final fullName = _fullNameController.text;
+        final email = _emailController.text;
+        final password = _passwordController.text;
+        final confirmPassword = _confirmPasswordController.text;
+
+        if (password == confirmPassword) {
+          print("DZIALA");
+          final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+          await prefs.setString('email', email);
+          await prefs.setString('password', password);
+
+          if(!context.mounted) return;
+          Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (context) => const LoginView(),
+            ),
+          );
+        }
+      },
     );
   }
 
